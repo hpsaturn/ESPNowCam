@@ -36,7 +36,7 @@ The current version was tested with the next cameras:
 
 | Sender | Impl | Frame | PSRAM | JPGQ | FPS | Status |
 | :-------- | :-----: | :-----: | :-----: | :------: | :-------: | :------: |
-| AIVision2 XIAO S3 | [AI Vision 2](#seeed-studio-ai-vision-2) | QVGA | Yes | 12 | **~16 FPS** | TESTING |
+| AIVision2 XIAO S3 | [AI Vision 2](#seeed-studio-ai-vision-2) | 240x240 | Yes | 12 | **~16 FPS** | TESTING |
 | M5CoreS3 | [80211tx()](#wifi-raw-80211tx-mode-experimental) | QVGA | Yes | 12 | **~14 FPS** | TESTING |
 | Freenove | [80211tx()](#wifi-raw-80211tx-mode-experimental) | QVGA | Yes | 12 | **~13 FPS** | TESTING |
 | TTGO TJournal | ESPNOW |  QVGA | No | 12 | ~11 FPS | STABLE |
@@ -229,6 +229,8 @@ CamFreenove Camera;
 >For now, it includes drivers for FreenoveS3, XIAOS3, M5UnitCamS3, Freenove WRover, ESP32Cam AI-Thinker, the TTGO T-Journal cameras and the Seeed Studio AI Vision 2 module (SSCMA), but you are able to define your custom camera like is shown in the [custom-camera-sender](https://github.com/hpsaturn/ESPNowCam/tree/master/examples/custom-camera-sender) example. If you can run it in a different camera, please notify me via a [GitHub issue](https://github.com/hpsaturn/ESPNowCam/issues/new) or please contribute with the project sending a pull request :D
 
 ### Seeed Studio AI Vision 2
+
+[![SeedStudio AI Vision2](https://img.youtube.com/vi/Liiq3qhwNFM/0.jpg)](https://www.youtube.com/watch?v=Liiq3qhwNFM)
 
 This module owns the camera and the model: it does the inference itself and sends every frame as a base64 JPEG inside the SSCMA AT protocol events, so the driver only decodes them and exposes `Camera.fb` like any other camera of this library. It only works with the WiFi raw (80211tx) interface, because it is the only one that can carry the AI results with the frames (see the [Frame metadata](#frame-metadata-the-ai-results-on-the-receiver) section):
 
