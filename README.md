@@ -36,6 +36,7 @@ The current version was tested with the next cameras:
 
 | Sender | Impl | Frame | PSRAM | JPGQ | FPS | Status |
 | :-------- | :-----: | :-----: | :-----: | :------: | :-------: | :------: |
+| AIVision2 XIAO S3 | [AI Vision 2](#seeed-studio-ai-vision-2) | QVGA | Yes | 12 | **~16 FPS** | TESTING |
 | M5CoreS3 | [80211tx()](#wifi-raw-80211tx-mode-experimental) | QVGA | Yes | 12 | **~14 FPS** | TESTING |
 | Freenove | [80211tx()](#wifi-raw-80211tx-mode-experimental) | QVGA | Yes | 12 | **~13 FPS** | TESTING |
 | TTGO TJournal | ESPNOW |  QVGA | No | 12 | ~11 FPS | STABLE |
@@ -132,6 +133,24 @@ radio.setRecvFilter(fb_cam3, mac_cam3, onCam3DataReady);
 
 and each camera should have configured the receiver MAC like a target. Fore more details, please follow the [multi-camera-one-receiver](https://github.com/hpsaturn/ESPNowCam/tree/master/examples/multi-camera-one-receiver/) directory example.
 
+## Examples
+
+[![Tank Example - Video demo](https://raw.githubusercontent.com/hpsaturn/ESPNowCam/master/pictures/tank_example.jpg)](https://youtu.be/nhLr7XEUdfU) [![ESPNowCam Broadcasting - Video demo](https://raw.githubusercontent.com/hpsaturn/ESPNowCam/master/pictures/broadcasting_example.jpg)](https://youtu.be/zXIzP1TGlpA) [![Multi camera - Video demo](https://raw.githubusercontent.com/hpsaturn/ESPNowCam/master/pictures/multi-camera.jpg)](https://youtu.be/ip6RohVEg2s)
+
+For install and run the [examples](https://github.com/hpsaturn/ESPNowCam/tree/master/examples), first install [PlatformIO](http://platformio.org/) open source ecosystem for IoT development compatible with **Arduino** IDE and its command line tools (Windows, MacOs and Linux). Also, you may need to install [git](http://git-scm.com/) in your system.
+
+Then compile and install each sample, only choose one of them **ENV names** in [the table](https://github.com/hpsaturn/ESPNowCam/tree/master/examples/README.md), and run the next command in the root of this project, like this:
+
+```bash
+pio run -e m5cores3-espnow-receiver --target upload
+```
+
+Some examples are for Arduino users (*.ino samples), but is possible too compile and install it from PlatformIO, only needs run the next command into each directory:
+
+ ```bash
+ pio run --target upload
+ ```
+
 ### WiFi Raw 802.11tx mode (experimental)
 
 Now is possible use 80211tx() primitive or WiFi RAW mode without ESPNow internals. Using this raw mode it could be better performance. For that, only do that:
@@ -170,6 +189,30 @@ radio.init(512);                    // the same sender chunk size
 >Note: The N:1 mode is not full implemented on WiFi raw. It is recommended use channel and mac address target on the sender for improve quality. Please sse the examples for details.
 
 This is the only interface that uses the extended [frame_wifiraw.proto](https://github.com/hpsaturn/ESPNowCam/blob/master/src/frame_wifiraw.proto) schema, the one that allows to attach the metadata (the AI results) to the frames, see the [Frame metadata](#frame-metadata-the-ai-results-on-the-receiver) section. The ESP-NOW mode keeps the original `frame.proto` protocol.
+
+### Channel
+
+Is possible to configure the radio channel or the WiFi channel. You should put the same channel on all devices. This setting is optional, and it is not mandatory, but could improve the connection.
+
+```cpp
+radio.setChannel(2);
+radio.init();
+```
+
+### PSRAM or DRAM?
+
+Well, in my last tests with different cameras and using QVGA frame size, seems that is better using the DRAM and the internal JPG. DRAM is more faster than PSRAM, and the internal compressor has a better quality with the same JPGQ level, but it uses more bandwidth, on the other hand the result is so good on P2P mode.
+
+For change to DRAM and the internal JPG, you are able to pre-configure it like this:
+
+```cpp
+Camera.config.pixel_format = PIXFORMAT_JPEG;
+Camera.config.frame_size = FRAMESIZE_QVGA;
+Camera.config.fb_count = 2;
+Camera.config.fb_location = CAMERA_FB_IN_DRAM;
+```
+
+more details in the sample [xiao-internal-jpg-sender](https://github.com/hpsaturn/ESPNowCam/tree/master/examples/xiao-internal-jpg-sender).
 
 ### Predefined drivers
 
@@ -231,48 +274,6 @@ void onMetaReady(const uint8_t *meta, uint32_t lenght) {
 
 The [xiao-ai-vision-receiver](https://github.com/hpsaturn/ESPNowCam/tree/master/examples/xiao-ai-vision-receiver) sample paints the boxes, the class and the score over the video with [DetectionsOverlay.h](https://github.com/hpsaturn/ESPNowCam/blob/master/examples/common/DetectionsOverlay.h).
 
-### Channel
-
-Is possible to configure the radio channel or the WiFi channel. You should put the same channel on all devices. This setting is optional, and it is not mandatory, but could improve the connection.
-
-```cpp
-radio.setChannel(2);
-radio.init();
-```
-
-### PSRAM or DRAM?
-
-Well, in my last tests with different cameras and using QVGA frame size, seems that is better using the DRAM and the internal JPG. DRAM is more faster than PSRAM, and the internal compressor has a better quality with the same JPGQ level, but it uses more bandwidth, on the other hand the result is so good on P2P mode.
-
-For change to DRAM and the internal JPG, you are able to pre-configure it like this:
-
-```cpp
-Camera.config.pixel_format = PIXFORMAT_JPEG;
-Camera.config.frame_size = FRAMESIZE_QVGA;
-Camera.config.fb_count = 2;
-Camera.config.fb_location = CAMERA_FB_IN_DRAM;
-```
-
-more details in the sample [xiao-internal-jpg-sender](https://github.com/hpsaturn/ESPNowCam/tree/master/examples/xiao-internal-jpg-sender).
-
-## Examples
-
-[![Tank Example - Video demo](https://raw.githubusercontent.com/hpsaturn/ESPNowCam/master/pictures/tank_example.jpg)](https://youtu.be/nhLr7XEUdfU) [![ESPNowCam Broadcasting - Video demo](https://raw.githubusercontent.com/hpsaturn/ESPNowCam/master/pictures/broadcasting_example.jpg)](https://youtu.be/zXIzP1TGlpA) [![Multi camera - Video demo](https://raw.githubusercontent.com/hpsaturn/ESPNowCam/master/pictures/multi-camera.jpg)](https://youtu.be/ip6RohVEg2s)
-
-For install and run the [examples](https://github.com/hpsaturn/ESPNowCam/tree/master/examples), first install [PlatformIO](http://platformio.org/) open source ecosystem for IoT development compatible with **Arduino** IDE and its command line tools (Windows, MacOs and Linux). Also, you may need to install [git](http://git-scm.com/) in your system.
-
-Then compile and install each sample, only choose one of them **ENV names** in [the table](https://github.com/hpsaturn/ESPNowCam/tree/master/examples/README.md), and run the next command in the root of this project, like this:
-
-```bash
-pio run -e m5cores3-espnow-receiver --target upload
-```
-
-Some examples are for Arduino users (*.ino samples), but is possible too compile and install it from PlatformIO, only needs run the next command into each directory:
-
- ```bash
- pio run --target upload
- ```
-
 ### Camera CLI (experimental)
 
 Also I'm working in a complete Camera configurator and test suite for this library and also other features around the ESP Cameras. It is a project in progress, but you are able to configure and test all ESPNowCam features more easy using a [CLI and manager](https://github.com/hpsaturn/esp32-camera-cli) that runs into the Camera:
@@ -303,9 +304,11 @@ Also I'm working in a complete Camera configurator and test suite for this libra
 - [x] Added internal drivers for some popular Cameras
 - [x] Added multi-camera support with one only target
 - [x] Migration to esp_wifi_80211_tx() to improve Payload and Quality
+- [x] SeeedStudio AI Vision 2 support with detections over 80211_tx
+- [x] Seperated proto for ols ESPNow payload and 80211_tx variant
 - [ ] PC support using WiFi adapters with monitor mode
+- [ ] PC support using UART (decoding proto on PC)
 - [ ] Audio transmission examples
-- [ ] Improve 802.11tx() using modified version
 
 ## Credits
 
