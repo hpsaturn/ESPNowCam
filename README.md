@@ -5,7 +5,7 @@
 The ESPNowCam library is a simple and direct video or data streamer designed for popular ESP32 devices, utilizing ESPNow and WiFi-raw (80211tx) protocols. No need for IPs, routers, or credentials-keeping it straightforward and hassle-free! :D
 
 >[!TIP]
->**This library is for general purpose**, as it accepts pointers to various types of data, including buffers, strings, images, or any byte-formatted content. This flexibility enables transmission of larger packages across different scenarios, not limited to cameras alone. For instance, a buffer of 4000 bytes takes approximately 1/9 of a second to transmit, resulting in a frame rate of around 9FPS.
+>**This library is for general purpose**, as it accepts pointers to various types of data, including buffers, strings, images, or any byte-formatted content. This flexibility enables transmission of larger packages across different scenarios, not limited to cameras alone.
 
 <table>
   <tr>
@@ -23,6 +23,7 @@ The latest version brings numerous enhancements and is currently highly stable. 
 - Peer-to-peer (P2P) connections utilizing MAC address targeting (1:1 mode).
 - Multi-sender mode with one receiver (N:1 mode).
 - **!! N E W !!**: [80211tx()](#wifi-raw-80211tx-mode-experimental) WiFi-raw ESPNow alternative. This achieves a **performance improvement of around 40%** in P2P mode (Beta).
+- **!! N E W !!**: [AI Vision 2 camera supported](#seeed-studio-ai-vision-2). Now this special camera from SeeedStudio is supported using 80211Tx protocol.
 
 [![ESPNowCam broadcast camera mode](https://raw.githubusercontent.com/hpsaturn/ESPNowCam/master/pictures/broadcast-camera-mode.gif)](https://youtu.be/zXIzP1TGlpA) [![ESPNowCam P2P mode](https://raw.githubusercontent.com/hpsaturn/ESPNowCam/master/pictures/p2p-camera-mode.gif)](https://youtu.be/XDIiJ25AKr8) [![ESPNowCam multi camera mode](https://raw.githubusercontent.com/hpsaturn/ESPNowCam/master/pictures/multi-camera-mode.gif)](https://youtu.be/ip6RohVEg2s)  
 [[1:N mode video]](https://youtu.be/zXIzP1TGlpA) [[1:1 mode video]](https://youtu.be/XDIiJ25AKr8) [[N:1 mode video]](https://youtu.be/ip6RohVEg2s)  
@@ -38,7 +39,7 @@ The current version was tested with the next cameras:
 | :-------- | :-----: | :-----: | :-----: | :------: | :-------: | :------: |
 | AIVision2 XIAO S3 | [AI Vision 2](#seeed-studio-ai-vision-2) | 240x240 | Yes | 12 | **~16 FPS** | TESTING |
 | M5CoreS3 | [80211tx()](#wifi-raw-80211tx-mode-experimental) | QVGA | Yes | 12 | **~14 FPS** | TESTING |
-| Freenove | [80211tx()](#wifi-raw-80211tx-mode-experimental) | QVGA | Yes | 12 | **~13 FPS** | TESTING |
+| Freenove | [80211tx()](#wifi-raw-80211tx-mode-experimental) | QVGA | Yes | 12 | **~13 FPS** | STABLE |
 | TTGO TJournal | ESPNOW |  QVGA | No | 12 | ~11 FPS | STABLE |
 | XIAO Sense S3 | ESPNOW | QVGA | Yes | 12 | ~11 FPS | STABLE |
 | Freenove S3 | ESPNOW | QVGA | Yes | 12 | ~10 FPS | STABLE |
@@ -55,13 +56,13 @@ The current version was tested with the next cameras:
 Add the following line to the lib_deps option of your [env:] section:
 
 ```python
-hpsaturn/EspNowCam@^0.2.2
+hpsaturn/EspNowCam@^0.2.3
 ```
 
 Or via command line:  
 
 ```python
-pio pkg install --library "hpsaturn/ESPNowCam@^0.2.2"
+pio pkg install --library "hpsaturn/ESPNowCam@^0.2.3"
 ```
 
 **Arduino IDE**:
@@ -105,8 +106,9 @@ void onDataReady(uint32_t length) {
 
 [full receiver implementation example](https://github.com/hpsaturn/ESPNowCam/blob/master/examples/m5core2-basic-receiver/m5core2-basic-receiver.ino)
 
->[!NOTE]
->If you don't define any specific target, the radio will work in broadcasting mode, that means **1:N mode**, for instance one camera sending video to multiple screen receivers.
+### Broadcasting mode (1:N)
+
+If you don't define any specific target, the radio will work in broadcasting mode, for instance one camera sending video to multiple screen receivers.
 
 ### P2P mode (1:1)
 
